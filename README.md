@@ -6,14 +6,13 @@ See CPU, memory, GPU activity and CPU temperature on your bar. Click for a minut
 
 Install the [Vitals Blood application](https://github.com/DanXSpace/vitals-blood) with `--bar` support first. From its checkout run `cd tools && blood run -- build`, then `install -Dm755 ../build/vitals-blood ~/.local/bin/vitals-blood`. Make sure `vitals-blood` is on the shell's PATH. Earlier releases can open a regular window when given an unknown option.
 
-From this plugin's Git checkout, install the committed version with Omarchy's plugin manager.
+Review the plugin code before enabling it. Omarchy loads it in the desktop shell.
 
 ```sh
-omarchy plugin validate .
-omarchy plugin add "$PWD" --enable
+omarchy plugin add https://github.com/DanXSpace/omarchy-vitals.git --enable
 ```
 
-The local checkout is the update source. You can also supply the URL of a Git repository with this manifest at its root. Omarchy loads the plugin in its shell. Review the code before enabling it.
+For local development, run `omarchy plugin validate .` and `omarchy plugin add "$PWD" --enable` from the plugin checkout. Omarchy then uses that checkout as its update source.
 
 ## Use
 
