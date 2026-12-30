@@ -37,11 +37,11 @@ omarchy bar move danxspace.vitals --section right
 
 List just the metrics you want in display order. Icons default to on, inline graphs to off. Vertical bars stack readings and omit inline graphs. The popup uses Omarchy's colors, type, motion settings and language selection. English is the fallback catalog.
 
-For an optional shortcut, bind an unused key in your Hyprland bindings file, for example `bindd = SUPER SHIFT, V, Toggle Vitals, exec, omarchy-shell danxspace.vitals toggle`. The IPC target also accepts `close`, `launch`, `compact` and `retry`.
+For an optional shortcut, add `o.bind("SUPER + SHIFT + V", "Toggle Vitals", "omarchy-shell danxspace.vitals toggle")` to `~/.config/hypr/bindings.lua` if that combination is free. The IPC target also accepts `close`, `launch`, `compact` and `retry`.
 
 ## Operation
 
-One local Blood process serves all screens. It samples every three seconds, switching to 1.5 seconds with a dashboard open. Only the open dashboard requests process names, PIDs and memory. The widget retains up to one minute of readings in memory. No network calls, telemetry or monitoring logs are required. The shell may cache compiled QML. If the sampler exits or stops responding, the widget clears stale readings. Fix the installation and click Retry.
+One local Blood process serves all screens. It samples every four seconds, switching to 1.5 seconds with a dashboard open. Only the open dashboard requests process names, PIDs and memory. The widget retains up to one minute of readings in memory. No network calls, telemetry or monitoring logs are required. The shell may cache compiled QML. If the sampler exits or stops responding, the widget clears stale readings. Fix the installation and click Retry.
 
 ```sh
 omarchy plugin update danxspace.vitals
@@ -54,3 +54,17 @@ These commands affect the plugin. The Vitals executable is installed separately.
 ## Check
 
 Run `QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input tests` for parser, markup and settings tests. Use `omarchy agent look plugin .` to preview a separate bar strip. The sampler needs to be available in the desktop session.
+
+### Integration probe
+
+For isolated tests use a disposable Sway session, with a private runtime directory and the built executable on PATH. The following commands start a minimal bar in that session. Keep the probe directory outside the plugin folder.
+
+```sh
+probe=$(mktemp -d)
+ln -s /usr/share/omarchy/shell/{Commons,Ui,services,plugins} "$probe/"
+cp tests/Host.qml "$probe/shell.qml"
+VITALS_WIDGET="file://$PWD/BarWidget.qml" qs -p "$probe" &
+host=$!
+```
+
+Wait for configuration loading. Run `qs ipc -p "$probe" call test load` and then use the same command with `toggle`, `config`, `compact` or `full` in place of `load`. Calling `second` loads a second widget, which should share one sampler. Calling `remove` destroys the first widget. Test removal without a peer to check that the sampler exits. Use `kill "$host"` to close the isolated host. Sway lacks Hyprland’s outside-click focus grab, so test outside-click dismissal on Hyprland.
