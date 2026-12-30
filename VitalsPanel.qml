@@ -1,7 +1,6 @@
 import QtQuick
 import qs.Commons
 import qs.Commons as Commons
-import qs.Ui as Ui
 import "." as Local
 import "Protocol.js" as Protocol
 
@@ -68,14 +67,20 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             text: strings.t("title")
             font.pixelSize: Style.font.title
-            font.bold: true
         }
-        Ui.Button {
+        Label {
             id: action
             anchors.right: parent.right
             text: Protocol.plain(strings.t(Local.Feed.offline ? "retry" : "open"))
-            foreground: panel.accent
-            onClicked: {
+            color: panel.accent
+            padding: Style.space(4)
+            font.underline: hover.hovered
+            HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+            Accessible.role: Accessible.Button
+            Accessible.name: text
+            Accessible.onPressAction: activate()
+            TapHandler { onTapped: action.activate() }
+            function activate() {
                 if (Local.Feed.offline) Local.Feed.start()
                 else { panel.dismiss(); Local.Feed.launch() }
             }
@@ -91,48 +96,49 @@ Column {
         visible: !!panel.sample
         width: parent.width
         spacing: panel.spacing
-        Repeater {
-            model: panel.sample ? panel.sample.alerts : []
-            Label {
-                required property int index
-                required property int modelData
-                visible: modelData > 0
-                color: modelData === 2 ? Commons.Color.urgent : Commons.Color.warning
-                text: "●  " + strings.t("warning" + index)
-            }
+        component WarningLine: Label {
+            required property int index
+            readonly property int level: panel.sample ? panel.sample.alerts[index] : 0
+            visible: level > 0
+            color: level === 2 ? Commons.Color.urgent : Commons.Color.warning
+            text: visible ? "●  " + strings.t("warning" + index) : ""
         }
+        WarningLine { index: 0 }
+        WarningLine { index: 1 }
+        WarningLine { index: 2 }
+        WarningLine { index: 3 }
+        WarningLine { index: 4 }
         Rule {}
-        Repeater {
-            model: ["cpu", "memory", "gpu"]
-            Item {
-                id: meter
-                required property string modelData
-                required property int index
-                width: parent.width
-                height: Style.space(28)
-                Label {
-                    id: key
-                    width: parent.width * 0.29
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: strings.t(meter.index === 2 && panel.sample && panel.sample.estimated ? "awake" : meter.modelData)
-                    font.bold: true
-                }
-                Local.Spark {
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.left: key.right
-                    width: parent.width * 0.48
-                    ink: panel.accent
-                    series: meter.index
-                    points: Local.Feed.history
-                }
-                Label {
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.right: parent.right
-                    font.pixelSize: Style.font.subtitle
-                    text: panel.number(meter.index, "%")
-                }
+        component Meter: Item {
+            id: meter
+            required property string modelData
+            required property int index
+            width: parent.width
+            height: Style.space(28)
+            Label {
+                id: key
+                width: parent.width * 0.29
+                anchors.verticalCenter: parent.verticalCenter
+                text: strings.t(meter.index === 2 && panel.sample && panel.sample.estimated ? "awake" : meter.modelData)
+            }
+            Local.Spark {
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: key.right
+                width: parent.width * 0.48
+                ink: panel.accent
+                series: meter.index
+                points: Local.Feed.history
+            }
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.right: parent.right
+                font.pixelSize: Style.font.subtitle
+                text: panel.number(meter.index, "%")
             }
         }
+        Meter { index: 0; modelData: "cpu" }
+        Meter { index: 1; modelData: "memory" }
+        Meter { index: 2; modelData: "gpu" }
         Rule {}
         Pair { label: strings.t("network"); value: panel.rate(5) + "   " + panel.rate(6) }
         Pair { label: strings.t("disk"); value: panel.rate(7) + "   " + panel.rate(8) }
@@ -144,14 +150,16 @@ Column {
         Pair { label: strings.t("top"); value: strings.t("rss") }
         // Reserve five lines so that the first process scan never moves
         // the popup or the pointer target under the user.
-        Repeater {
-            model: 5
-            Pair {
-                required property int index
-                readonly property var row: Local.Feed.top && Local.Feed.top[index]
-                label: row ? row[0] : index === 0 ? strings.t(Local.Feed.top ? "empty" : "waiting") : " "
-                value: row ? panel.bytes(row[2] * 1024) : " "
-            }
+        component Leader: Pair {
+            required property int index
+            readonly property var row: Local.Feed.top && Local.Feed.top[index]
+            label: row ? row[0] : index === 0 ? strings.t(Local.Feed.top ? "empty" : "waiting") : " "
+            value: row ? panel.bytes(row[2] * 1024) : " "
         }
+        Leader { index: 0 }
+        Leader { index: 1 }
+        Leader { index: 2 }
+        Leader { index: 3 }
+        Leader { index: 4 }
     }
 }

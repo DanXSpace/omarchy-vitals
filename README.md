@@ -42,7 +42,9 @@ For an optional shortcut, add `o.bind("SUPER + SHIFT + V", "Toggle Vitals", "oma
 
 ## Operation
 
-One local Blood process serves all screens. It samples every four seconds, switching to 1.5 seconds with a dashboard open. Only the open dashboard requests process names, PIDs and memory. The widget retains up to one minute of readings in memory. No network calls, telemetry or monitoring logs are required. The shell may cache compiled QML. If the sampler exits or stops responding, the widget clears stale readings. Fix the installation and click Retry.
+A compact or full window opened from the widget can supply its own readings, including the largest processes while the dashboard is visible. The helper stops once the window starts supplying readings. It resumes when that window exits or stops sending data, for example when you freeze the display. Windows started independently do not share their data with the plugin.
+
+One local Blood sampler serves all screens. The lightweight `vitals-blood-bar` helper samples every ten seconds when quiet, every four seconds under load or during warnings, and every 1.5 seconds with a dashboard open. Set `adaptive_sampling = false` in Vitals to keep a four-second idle interval. The original `vitals-blood --bar` remains a fallback for installations without the helper. Only the open dashboard requests process names, PIDs and memory. The widget retains up to one minute of readings in memory. No network calls, telemetry or monitoring logs are required. The shell may cache compiled QML. If the sampler exits or stops responding, the widget clears stale readings. Fix the installation and click Retry.
 
 ```sh
 omarchy plugin update danxspace.vitals

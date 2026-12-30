@@ -52,7 +52,11 @@ Ui.BarWidget {
         if (watching) Local.Feed.panels--
         if (attached) Local.Feed.clients--
     }
-    Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+    Loader {
+        id: catalog
+        active: !root.icons || button.tooltipHovered || Local.Feed.offline
+        sourceComponent: Translations { directory: Qt.resolvedUrl("i18n") }
+    }
     ShellIpc {
         target: "danxspace.vitals"
         function toggle(): void { root.toggle() }
@@ -69,50 +73,53 @@ Ui.BarWidget {
         hasVisualContent: true
         fixedWidth: root.vertical ? root.barSize : marks.implicitWidth + Style.space(16)
         fixedHeight: root.vertical ? marks.implicitHeight + Style.space(10) : root.barSize
-        tooltipText: Protocol.plain(strings.t(Local.Feed.offline ? Local.Feed.statusKey : "tooltip"))
+        tooltipText: catalog.item ? Protocol.plain(catalog.item.t(Local.Feed.offline ? Local.Feed.statusKey : "tooltip")) : ""
         onPressed: mouseButton => root.activate(mouseButton)
         Grid {
             id: marks
             anchors.centerIn: parent
             columns: root.vertical ? 1 : Math.max(1, root.metrics.length)
             spacing: Style.space(12)
-            Repeater {
-                model: root.reading ? root.metrics : ["status"]
-                Row {
-                    required property string modelData
-                    readonly property int slot: ["cpu", "memory", "gpu", "temp"].indexOf(modelData)
-                    readonly property var value: slot < 0 || !root.reading ? null : root.reading.values[slot]
-                    spacing: Style.space(4)
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        textFormat: Text.PlainText
-                        font.family: button.fontFamily
-                        font.pixelSize: root.vertical ? Style.font.body - 2 : Style.font.body
-                        color: Local.Feed.offline ? Commons.Color.warning : root.status
-                        horizontalAlignment: Text.AlignHCenter
-                        text: {
-                            if (parent.slot < 0) return Local.Feed.offline ? "Vitals !" : "Vitals"
-                            const glyph = ["", "", "󰢮", ""][parent.slot]
-                            const label = root.icons ? glyph : strings.t(parent.slot === 3 ? "shortTemp" : parent.modelData)
-                            const suffix = parent.slot === 3 ? "°" : "%"
-                            const prefix = parent.slot === 2 && root.reading && root.reading.estimated ? "≈" : ""
-                            return label + (root.vertical ? "\n" : " ") + (parent.value === null ? "—"
-                                : prefix + Commons.I18n.formatNumber(parent.value) + (root.vertical ? "" : suffix))
-                        }
+            component Mark: Row {
+                required property int position
+                visible: position === 0 || (!!root.reading && position < root.metrics.length)
+                readonly property string modelData: root.reading ? (root.metrics[position] || "") : "status"
+                readonly property int slot: ["cpu", "memory", "gpu", "temp"].indexOf(modelData)
+                readonly property var value: slot < 0 || !root.reading ? null : root.reading.values[slot]
+                spacing: Style.space(4)
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.PlainText
+                    font.family: button.fontFamily
+                    font.pixelSize: root.vertical ? Style.font.body - 2 : Style.font.body
+                    color: Local.Feed.offline ? Commons.Color.warning : root.status
+                    horizontalAlignment: Text.AlignHCenter
+                    text: {
+                        if (parent.slot < 0) return Local.Feed.offline ? "Vitals !" : "Vitals"
+                        const glyph = ["", "", "󰢮", ""][parent.slot]
+                        const label = root.icons || !catalog.item ? glyph : catalog.item.t(parent.slot === 3 ? "shortTemp" : parent.modelData)
+                        const suffix = parent.slot === 3 ? "°" : "%"
+                        const prefix = parent.slot === 2 && root.reading && root.reading.estimated ? "≈" : ""
+                        return label + (root.vertical ? "\n" : " ") + (parent.value === null ? "—"
+                            : prefix + Commons.I18n.formatNumber(parent.value) + (root.vertical ? "" : suffix))
                     }
-                    Loader {
-                        active: root.graphs && parent.slot >= 0 && parent.slot < 3 && !root.vertical
-                        anchors.verticalCenter: parent.verticalCenter
-                        sourceComponent: Local.Spark {
-                            width: Style.space(46)
-                            height: Style.space(14)
-                            points: Local.Feed.history
-                            ink: root.status
-                            series: parent.parent.slot
-                        }
+                }
+                Loader {
+                    active: root.graphs && parent.slot >= 0 && parent.slot < 3 && !root.vertical
+                    anchors.verticalCenter: parent.verticalCenter
+                    sourceComponent: Local.Spark {
+                        width: Style.space(46)
+                        height: Style.space(14)
+                        points: Local.Feed.history
+                        ink: root.status
+                        series: parent.parent.slot
                     }
                 }
             }
+            Mark { position: 0 }
+            Mark { position: 1 }
+            Mark { position: 2 }
+            Mark { position: 3 }
         }
     }
     Loader {
