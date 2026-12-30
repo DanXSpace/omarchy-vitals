@@ -85,7 +85,7 @@ Column {
         visible: !panel.sample
         width: parent.width
         wrapMode: Text.Wrap
-        text: strings.t(Local.Feed.offline ? "offline" : "waiting")
+        text: strings.t(Local.Feed.offline ? Local.Feed.statusKey : "waiting")
     }
     Column {
         visible: !!panel.sample

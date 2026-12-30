@@ -4,11 +4,14 @@ function natural(n, limit) {
     return Number.isSafeInteger(n) && n >= 0 && n <= limit
 }
 
-function decode(line) {
+function decode(line, incompatible) {
     if (typeof line !== "string" || line.length > 4096) return null
     let obj
     try { obj = JSON.parse(line) } catch (_) { return null }
-    if (!obj || obj.v !== 1) return null
+    if (!obj || obj.v !== 1) {
+        if (obj && natural(obj.v, 255) && incompatible) incompatible()
+        return null
+    }
     if ("top" in obj) {
         if (!Array.isArray(obj.top) || obj.top.length > 5) return null
         for (const row of obj.top) {

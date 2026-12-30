@@ -4,7 +4,7 @@ See CPU, memory, GPU activity and CPU temperature on your bar. Click for a minut
 
 ## Install
 
-Install the [Vitals Blood application](https://github.com/DanXSpace/vitals-blood) with `--bar` support first. From its checkout run `cd tools && blood run -- build`, then `install -Dm755 ../build/vitals-blood ~/.local/bin/vitals-blood`. Make sure `vitals-blood` is on the shell's PATH. Earlier releases can open a regular window when given an unknown option.
+Install [Vitals Blood](https://github.com/DanXSpace/vitals-blood#install-on-omarchy-or-arch-linux) first. The prebuilt Arch package requires no compiler. Run `vitals-blood --version` and look for `bar-v1`. The plugin checks the stream version on connection. If it reports a mismatch, update both components and click Retry. Check `type -a vitals-blood` for an older copy on PATH.
 
 Review the plugin code before enabling it. Omarchy loads it in the desktop shell.
 
@@ -15,6 +15,8 @@ omarchy plugin add https://github.com/DanXSpace/omarchy-vitals.git --enable
 For local development, run `omarchy plugin validate .` and `omarchy plugin add "$PWD" --enable` from the plugin checkout. Omarchy then uses that checkout as its update source.
 
 ## Use
+
+![Expanded Omarchy widget with sample history and example processes](dashboard.png)
 
 | Input | Action |
 |---|---|

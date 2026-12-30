@@ -16,6 +16,15 @@ TestCase {
         compare(data.values[2], 0)
         compare(data.alerts[2], 2)
     }
+    function test_versionMismatch() {
+        let errors = 0
+        const mismatch = () => { errors++ }
+        compare(Protocol.decode("{", mismatch), null)
+        verify(Protocol.decode(JSON.stringify(sample()), mismatch))
+        compare(errors, 0)
+        compare(Protocol.decode(JSON.stringify({v:2, top:[]}), mismatch), null)
+        compare(errors, 1)
+    }
     function test_invalidFrames() {
         for (const line of ["", "null", "42", "[]", "{", "x".repeat(4097)])
             compare(Protocol.decode(line), null)

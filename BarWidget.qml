@@ -69,7 +69,7 @@ Ui.BarWidget {
         hasVisualContent: true
         fixedWidth: root.vertical ? root.barSize : marks.implicitWidth + Style.space(16)
         fixedHeight: root.vertical ? marks.implicitHeight + Style.space(10) : root.barSize
-        tooltipText: Protocol.plain(strings.t(Local.Feed.offline ? "offline" : "tooltip"))
+        tooltipText: Protocol.plain(strings.t(Local.Feed.offline ? Local.Feed.statusKey : "tooltip"))
         onPressed: mouseButton => root.activate(mouseButton)
         Grid {
             id: marks

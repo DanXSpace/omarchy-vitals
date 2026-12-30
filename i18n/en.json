@@ -3,6 +3,7 @@
   "shortTemp": "Temp",
   "tooltip": "Vitals · Click for details · Middle-click for compact mode · Right-click for full view",
   "offline": "Vitals is offline. Check that vitals-blood with --bar support is installed.",
+  "incompatible": "Incompatible Vitals stream. Update Vitals and the plugin, then retry.",
   "retry": "Retry",
   "waiting": "Reading system activity…",
   "open": "Open Vitals",

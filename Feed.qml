@@ -9,6 +9,8 @@ QtObject {
     property int clients: 0
     property int panels: 0
     property bool offline: false
+    property bool incompatible: false
+    readonly property string statusKey: incompatible ? "incompatible" : "offline"
     property var sample: null
     property var top: null
     property var history: []
@@ -24,6 +26,7 @@ QtObject {
         if (!clients || stream.running) return
         reset()
         offline = false
+        incompatible = false
         stream.running = true
         watchdog.restart()
     }
@@ -34,7 +37,11 @@ QtObject {
         stream.running = false
     }
     function accept(line) {
-        const data = Protocol.decode(line)
+        if (!stream.running || !clients) return
+        const data = Protocol.decode(line, () => {
+            root.incompatible = true
+            root.fail()
+        })
         if (!data) return
         if (data.top !== undefined) {
             if (panels) top = data.top
