@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "danxspace.vitals",
+  "name": "Vitals",
+  "version": "1.0.0",
+  "author": "DanXSpace",
+  "description": "Local system activity, resource pressure and the five largest processes. Requires vitals-blood with --bar support.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Vitals",
+    "description": "System activity and resource warnings",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
